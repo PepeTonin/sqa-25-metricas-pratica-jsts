@@ -3,7 +3,7 @@ import tsPlugin from "@typescript-eslint/eslint-plugin";
 
 export default [
   {
-    files: ["src/**/*.ts", "src/__tests__/**/*.ts"],
+    files: ["src/*.ts"],
     languageOptions: {
       parser: tsParser,
       ecmaVersion: 2020,

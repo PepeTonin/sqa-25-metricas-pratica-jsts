@@ -1,102 +1,106 @@
+const MAX_EMAIL_LENGTH = 64;
+const MAX_DOMAIN_LENGTH = 254;
+
 export class EmailUtils {
-  public static validateEmail(email: any): boolean {
-    // TODO: remover console.log depois
-    console.log("Validando email:", email);
-
-    const x = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-
-    if (!x.test(email)) {
-      console.log("Regex falhou");
+  public static validateEmail(email: string): boolean {
+    const padraoRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    if (!padraoRegex.test(email)) {
       return false;
     }
 
     const parts = email.split("@");
-    const x1 = parts[0];
-    const x2 = parts[1];
-    console.log("Parte local:", x1, "Domínio:", x2);
+    const emailParts = parts[0];
+    const dominioParts = parts[1];
 
-    if (x1.length > 64) {
-      return false;
+    if (!this.validarEmailParts(emailParts)) {
+        return false;
     }
-
-    if (x2.length > 253) {
-      return false;
+    if (!this.validarDominioParts(dominioParts)) {
+        return false;
     }
-
-    if (x1.startsWith(".") || x1.endsWith(".")) {
-      return false;
-    }
-
-    if (x1.includes("..")) {
-      return false;
-    }
-
-    if (!x2.includes(".")) {
-      return false;
-    }
-
-    if (x2.startsWith(".") || x2.endsWith(".")) {
-      return false;
-    }
-
-    if (x2.includes("..")) {
-      return false;
-    }
-
-    console.log("Email válido");
     return true;
   }
 
-  public static extractDomain(email: any): string | null {
+  public static validarEmailParts(emailParts: string): boolean {
+    if (emailParts.length > MAX_EMAIL_LENGTH) {
+      return false;
+    }
+    if (emailParts.startsWith(".") || emailParts.endsWith(".")) {
+      return false;
+    }
+    if (emailParts.includes("..")) {
+      return false;
+    }
+    return true;
+  }
+
+  public static validarDominioParts(dominioParts: string): boolean  {
+    if (dominioParts.length > MAX_DOMAIN_LENGTH) {
+      return false;
+    }
+    if (!dominioParts.includes(".")) {
+      return false;
+    }
+    if (dominioParts.startsWith(".") || dominioParts.endsWith(".")) {
+      return false;
+    }
+    if (dominioParts.includes("..")) {
+      return false;
+    }
+    return true;
+  }
+
+  public static extractDomain(email: string): string | null {
     if (!this.validateEmail(email)) {
       return null;
     }
 
-    const x = email.split("@");
-    return x[1] || null;
+    const parts = email.split("@");
+    return parts[1] || null;
   }
 
-  public static extractLocalPart(email: any): string | null {
+  public static extractLocalPart(email: string): string | null {
     if (!this.validateEmail(email)) {
       return null;
     }
 
-    const x = email.split("@");
-    return x[0] || null;
+    const parts = email.split("@");
+    return parts[0] || null;
   }
 
-  public static isFromDomain(email: any, domain: any): boolean {
-    if (!this.validateEmail(email) || !domain) {
-      return false;
-    }
+  public static isSameDomain(extraido: string, dominio: string): boolean {
+    return (extraido.toLowerCase() === dominio.toLowerCase());
+  }
 
-    const x = this.extractDomain(email);
-    if (!x) {
-      return false;
-    }
+  public static isSubdomain(extraido: string, dominio: string): boolean {
+    return (extraido.toLowerCase().endsWith("." + dominio.toLowerCase()));
+  }
 
-    if (x.toLowerCase() === domain.toLowerCase()) {
-      return true;
-    }
+  public static isMatchDomain(extraido: string, dominio: string): boolean {
+    const Part1 = extraido.toLowerCase().split(".");
+    const Part2 = dominio.toLowerCase().split(".");
 
-    if (x.toLowerCase().endsWith("." + domain.toLowerCase())) {
-      return true;
-    }
-
-    const x1 = x.toLowerCase().split(".");
-    const x2 = domain.toLowerCase().split(".");
-
-    if (x1.length >= x2.length) {
-      const temp = x1.slice(-x2.length);
-      if (temp.join(".") === x2.join(".")) {
+    if (Part1.length >= Part2.length) {
+      const temp = Part1.slice(-Part2.length);
+      if (temp.join(".") === Part2.join(".")) {
         return true;
       }
     }
-
     return false;
   }
 
-  public static normalizeEmail(email: any): string {
+  public static isFromDomain(email: string, dominio: string): boolean {
+    if (!this.validateEmail(email) || !dominio) {
+      return false;
+    }
+    const extrairDomino = this.extractDomain(email);
+    if (!extrairDomino) {
+      return false;
+    }
+    return this.isSameDomain(extrairDomino, dominio) || this.isSubdomain(extrairDomino, dominio) || this.isMatchDomain(extrairDomino, dominio);
+  }
+
+  public static normalizeEmail(email: string): string {
     return email.trim().toLowerCase();
   }
 }
