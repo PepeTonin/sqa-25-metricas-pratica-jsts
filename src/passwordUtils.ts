@@ -1,64 +1,83 @@
-export function validatePassword(password: any): boolean {
-  // TODO: remover console.log depois
-  console.log("Validando senha:", password);
+export function validatePassword(password: string): boolean {
+  const errors: string[] = [];
+  const validations = [
+    upperCase,
+    lowerCase,
+    hasNumber,
+    hasSpecial,
+    minLength,
+    maxLength,
+    preventSequential,
+    preventRepeating,
+  ];
 
-  const x: any = {
-    minLength: 8,
-    maxLength: 128,
-    requireUppercase: true,
-    requireLowercase: true,
-    requireNumbers: true,
-    requireSymbols: true,
-    preventSequential: true,
-    preventRepeating: true,
-  };
-
-  const x1: string[] = [];
-
-  if (password.length < x.minLength) {
-    x1.push(`Senha deve ter pelo menos ${x.minLength} caracteres`);
-  }
-
-  if (x.maxLength && password.length > x.maxLength) {
-    x1.push(`Senha deve ter no máximo ${x.maxLength} caracteres`);
-  }
-
-  if (x.requireUppercase && !/[A-Z]/.test(password)) {
-    x1.push("Senha deve conter pelo menos uma letra maiúscula");
-  }
-
-  if (x.requireLowercase && !/[a-z]/.test(password)) {
-    x1.push("Senha deve conter pelo menos uma letra minúscula");
-  }
-
-  if (x.requireNumbers && !/\d/.test(password)) {
-    x1.push("Senha deve conter pelo menos um número");
-  }
-
-  if (
-    x.requireSymbols &&
-    !/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)
-  ) {
-    x1.push("Senha deve conter pelo menos um caractere especial");
-  }
-
-  if (x.preventSequential) {
-    const temp: any = [/123/, /abc/, /qwe/, /asd/, /zxc/];
-
-    for (const pattern of temp) {
-      if (pattern.test(password.toLowerCase())) {
-        x1.push("Senha não deve conter sequências");
-        break;
-      }
+  for (const validate of validations) {
+    const error = validate(password);
+    if (error) {
+      errors.push(error);
     }
   }
 
-  if (x.preventRepeating) {
-    if (/(.)\1{2,}/.test(password)) {
-      x1.push("Senha não deve ter caracteres repetidos em excesso");
-    }
-  }
+  errors.length > 0
+    ? console.warn("Password validation errors:", errors)
+    : null;
 
-  console.log("Violações encontradas:", x1.length);
-  return x1.length === 0;
+  return errors.length === 0;
+}
+
+function upperCase(password: string): string | null {
+  const regex = /[A-Z]/;
+  return regex.test(password)
+    ? null
+    : "A senha deve conter pelo menos uma letra maiúscula.";
+}
+
+function lowerCase(password: string): string | null {
+  const regex = /[a-z]/;
+  return regex.test(password)
+    ? null
+    : "A senha deve conter pelo menos uma letra minúscula.";
+}
+
+function hasNumber(password: string): string | null {
+  const regex = /[0-9]/;
+  return regex.test(password)
+    ? null
+    : "A senha deve conter pelo menos um número.";
+}
+
+function hasSpecial(password: string): string | null {
+  const regex = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/;
+  return regex.test(password)
+    ? null
+    : "A senha deve conter pelo menos um caractere especial.";
+}
+function minLength(password: string): string | null {
+  const min = 8;
+  return password.length >= min
+    ? null
+    : `A senha deve ter pelo menos ${min} caracteres.`;
+}
+
+function maxLength(password: string): string | null {
+  const max = 128;
+  return password.length <= max
+    ? null
+    : `A senha deve ter no máximo ${max} caracteres.`;
+}
+
+function preventSequential(password: string): string | null {
+  const sequentialPatterns = [/123/, /abc/, /qwe/, /asd/, /zxc/];
+  return !sequentialPatterns.some((pattern) =>
+    pattern.test(password.toLowerCase())
+  )
+    ? null
+    : "A senha não deve conter sequências de caracteres.";
+}
+
+function preventRepeating(password: string): string | null {
+  const regex = /(.)\1{2,}/;
+  return !regex.test(password)
+    ? null
+    : "A senha não deve conter caracteres repetidos.";
 }

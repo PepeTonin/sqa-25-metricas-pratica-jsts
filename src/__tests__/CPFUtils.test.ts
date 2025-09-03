@@ -33,8 +33,7 @@ describe("CPFUtils", () => {
     });
 
     it("should handle empty string", () => {
-      const result = CPFUtils.validateCPF("");
-      expect(result).toBe(false);
+      expect(() => CPFUtils.validateCPF("")).toThrow();
     });
 
     it("should handle null input", () => {

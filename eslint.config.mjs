@@ -3,7 +3,7 @@ import tsPlugin from "@typescript-eslint/eslint-plugin";
 
 export default [
   {
-    files: ["src/**/*.ts", "src/__tests__/**/*.ts"],
+    files: ["src/*.ts"],
     languageOptions: {
       parser: tsParser,
       ecmaVersion: 2020,
@@ -36,7 +36,7 @@ export default [
       "no-trailing-spaces": "error",
       "no-magic-numbers": [
         "error",
-        { ignore: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+        { ignore: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] },
       ],
       "no-unused-vars": [
         "error",

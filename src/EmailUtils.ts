@@ -1,102 +1,91 @@
 export class EmailUtils {
-  public static validateEmail(email: any): boolean {
-    // TODO: remover console.log depois
-    console.log("Validando email:", email);
+  private static emailRegex =
+    /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
-    const x = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-
-    if (!x.test(email)) {
-      console.log("Regex falhou");
+  public static validateEmail(email: string | null | undefined): boolean {
+    if (!email) {
+      return false;
+    }
+    if (!this.emailRegex.test(email)) {
       return false;
     }
 
-    const parts = email.split("@");
-    const x1 = parts[0];
-    const x2 = parts[1];
-    console.log("Parte local:", x1, "Domínio:", x2);
-
-    if (x1.length > 64) {
-      return false;
-    }
-
-    if (x2.length > 253) {
-      return false;
-    }
-
-    if (x1.startsWith(".") || x1.endsWith(".")) {
-      return false;
-    }
-
-    if (x1.includes("..")) {
-      return false;
-    }
-
-    if (!x2.includes(".")) {
-      return false;
-    }
-
-    if (x2.startsWith(".") || x2.endsWith(".")) {
-      return false;
-    }
-
-    if (x2.includes("..")) {
-      return false;
-    }
-
-    console.log("Email válido");
-    return true;
+    const [local, domain] = email.split("@");
+    return this.isValidLocal(local) && this.isValidDomain(domain);
   }
 
-  public static extractDomain(email: any): string | null {
-    if (!this.validateEmail(email)) {
-      return null;
-    }
-
-    const x = email.split("@");
-    return x[1] || null;
+  private static isValidLocal(local: string): boolean {
+    const maxLengthLocal = 64;
+    return (
+      local.length <= maxLengthLocal &&
+      !local.startsWith(".") &&
+      !local.endsWith(".") &&
+      !local.includes("..")
+    );
   }
 
-  public static extractLocalPart(email: any): string | null {
-    if (!this.validateEmail(email)) {
-      return null;
-    }
-
-    const x = email.split("@");
-    return x[0] || null;
+  private static isValidDomain(domain: string): boolean {
+    const maxLengthDomain = 255;
+    return (
+      domain.length <= maxLengthDomain &&
+      domain.includes(".") &&
+      !domain.startsWith(".") &&
+      !domain.endsWith(".") &&
+      !domain.includes("..")
+    );
   }
 
-  public static isFromDomain(email: any, domain: any): boolean {
+  public static extractDomain(email: string): string | null {
+    return this.validateEmail(email) ? email.split("@")[1] ?? null : null;
+  }
+
+  public static extractLocalPart(email: string): string | null {
+    return this.validateEmail(email) ? email.split("@")[0] ?? null : null;
+  }
+
+  public static isFromDomain(email: string, domain: string): boolean {
     if (!this.validateEmail(email) || !domain) {
       return false;
     }
 
-    const x = this.extractDomain(email);
-    if (!x) {
+    const extractedDomain = this.extractDomain(email);
+    if (!extractedDomain) {
       return false;
     }
 
-    if (x.toLowerCase() === domain.toLowerCase()) {
-      return true;
-    }
-
-    if (x.toLowerCase().endsWith("." + domain.toLowerCase())) {
-      return true;
-    }
-
-    const x1 = x.toLowerCase().split(".");
-    const x2 = domain.toLowerCase().split(".");
-
-    if (x1.length >= x2.length) {
-      const temp = x1.slice(-x2.length);
-      if (temp.join(".") === x2.join(".")) {
-        return true;
-      }
-    }
-
-    return false;
+    return this.matchDomain(
+      extractedDomain.toLowerCase(),
+      domain.toLowerCase()
+    );
   }
 
-  public static normalizeEmail(email: any): string {
+  private static matchDomain(
+    emailDomain: string,
+    targetDomain: string
+  ): boolean {
+    if (emailDomain === targetDomain) {
+      return true;
+    }
+    if (emailDomain.endsWith("." + targetDomain)) {
+      return true;
+    }
+
+    const emailParts = emailDomain.split(".");
+    const targetParts = targetDomain.split(".");
+
+    if (emailParts.length < targetParts.length) {
+      return false;
+    }
+
+    return (
+      emailParts.slice(-targetParts.length).join(".") === targetParts.join(".")
+    );
+  }
+
+  public static normalizeEmail(email: string | null | undefined): string {
+    if (!email) {
+      throw new Error("Email é obrigatório");
+    }
     return email.trim().toLowerCase();
   }
 }
